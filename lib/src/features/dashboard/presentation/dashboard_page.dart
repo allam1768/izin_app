@@ -24,13 +24,13 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   SavedStudentProfileModel? _activeProfile;
   List<MapelPresetModel> _presets = [];
   int _signatureCount = 0;
-  String _appVersion = 'v1.1.0';
+  String _appVersion = 'v1.1.1';
   bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _loadInitialData();
+    _loadInitialData(showLoader: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -39,32 +39,41 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     });
   }
 
-  Future<void> _loadInitialData() async {
-    setState(() => _isLoading = true);
-    final profileService = ref.read(studentProfileServiceProvider);
-    final presetService = ref.read(mapelPresetServiceProvider);
-    final vaultService = ref.read(signatureVaultServiceProvider);
+  Future<void> _loadInitialData({bool showLoader = true}) async {
+    if (showLoader && mounted) {
+      setState(() => _isLoading = true);
+    }
 
-    final profile = await profileService.getActiveProfile();
-    final presets = await presetService.getPresets();
-    final signatures = await vaultService.getSignatures();
-
-    String version = 'v1.1.0';
     try {
-      final pkg = await PackageInfo.fromPlatform();
-      if (pkg.version.isNotEmpty) {
-        version = 'v${pkg.version}';
-      }
-    } catch (_) {}
+      final profileService = ref.read(studentProfileServiceProvider);
+      final presetService = ref.read(mapelPresetServiceProvider);
+      final vaultService = ref.read(signatureVaultServiceProvider);
 
-    if (mounted) {
-      setState(() {
-        _activeProfile = profile;
-        _presets = presets;
-        _signatureCount = signatures.length;
-        _appVersion = version;
-        _isLoading = false;
-      });
+      final profile = await profileService.getActiveProfile();
+      final presets = await presetService.getPresets();
+      final signatures = await vaultService.getSignatures();
+
+      String version = 'v1.1.1';
+      try {
+        final pkg = await PackageInfo.fromPlatform();
+        if (pkg.version.isNotEmpty) {
+          version = 'v${pkg.version}';
+        }
+      } catch (_) {}
+
+      if (mounted) {
+        setState(() {
+          _activeProfile = profile;
+          _presets = presets;
+          _signatureCount = signatures.length;
+          _appVersion = version;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
