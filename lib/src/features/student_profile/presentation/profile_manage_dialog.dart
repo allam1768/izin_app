@@ -29,6 +29,177 @@ class ProfileManageDialog extends StatefulWidget {
     );
   }
 
+  /// Dialog onboarding saat pertama kali membuka aplikasi (belum ada profil)
+  static Future<void> showOnboardingSetup(
+    BuildContext context, {
+    required StudentProfileService profileService,
+    required VoidCallback onSaved,
+  }) {
+    final nameCtrl = TextEditingController();
+    final nimCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+    final allowedProdis = ['TRPL', 'TRKJ', 'TRMG'];
+    String selectedProdi = 'TRPL';
+    final formKey = GlobalKey<FormState>();
+
+    return showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => PopScope(
+        canPop: false,
+        child: StatefulBuilder(
+          builder: (ctx, setModalState) => Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18.r),
+            ),
+            insetPadding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 24.h),
+            child: Padding(
+              padding: EdgeInsets.all(20.w),
+              child: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(8.w),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1F81FF)
+                                  .withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                            child: Icon(
+                              Icons.person_add_alt_1_rounded,
+                              color: const Color(0xFF1F81FF),
+                              size: 22.w,
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Lengkapi Data Mahasiswa',
+                                  style: TextStyle(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                Text(
+                                  'Isi sekali untuk otomatis mengisi surat izin.',
+                                  style: TextStyle(
+                                    fontSize: 11.sp,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 16.h),
+                      TextFormField(
+                        controller: nameCtrl,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Nama Lengkap Mahasiswa',
+                          hintText: 'Masukkan nama lengkap Anda',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                        validator: (v) =>
+                            v == null || v.trim().isEmpty ? 'Nama wajib diisi' : null,
+                      ),
+                      SizedBox(height: 12.h),
+                      TextFormField(
+                        controller: nimCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'NIM',
+                          hintText: 'Masukkan NIM Anda',
+                          prefixIcon: Icon(Icons.badge_outlined),
+                        ),
+                        validator: (v) =>
+                            v == null || v.trim().isEmpty ? 'NIM wajib diisi' : null,
+                      ),
+                      SizedBox(height: 12.h),
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedProdi,
+                        decoration: const InputDecoration(
+                          labelText: 'Jurusan (TRPL / TRKJ / TRMG)',
+                          prefixIcon: Icon(Icons.school_outlined),
+                        ),
+                        items: allowedProdis
+                            .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setModalState(() => selectedProdi = val);
+                          }
+                        },
+                      ),
+                      SizedBox(height: 12.h),
+                      TextFormField(
+                        controller: phoneCtrl,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(
+                          labelText: 'Nomor Telepon / WhatsApp',
+                          hintText: 'Contoh: 0812xxxxxxxx',
+                          prefixIcon: Icon(Icons.phone_outlined),
+                        ),
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Nomor telepon wajib diisi'
+                            : null,
+                      ),
+                      SizedBox(height: 20.h),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1F81FF),
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: EdgeInsets.symmetric(vertical: 13.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                        ),
+                        onPressed: () async {
+                          if (!formKey.currentState!.validate()) return;
+                          final newModel = SavedStudentProfileModel(
+                            id: 'profile_${DateTime.now().millisecondsSinceEpoch}',
+                            nama: nameCtrl.text.trim(),
+                            nim: nimCtrl.text.trim(),
+                            prodi: selectedProdi,
+                            noHp: phoneCtrl.text.trim(),
+                            isDefault: true,
+                          );
+                          await profileService.saveProfile(newModel);
+                          await profileService.setActiveProfileId(newModel.id);
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          onSaved();
+                        },
+                        child: Text(
+                          'Simpan & Mulai',
+                          style: TextStyle(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   State<ProfileManageDialog> createState() => _ProfileManageDialogState();
 }

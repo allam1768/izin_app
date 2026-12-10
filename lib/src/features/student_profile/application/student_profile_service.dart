@@ -15,17 +15,7 @@ class StudentProfileService {
     final jsonList = prefs.getStringList(_keyProfileList);
 
     if (jsonList == null || jsonList.isEmpty) {
-      // Buat default profil pertama jika belum ada (tulis langsung tanpa memanggil saveProfile agar tidak rekursif)
-      const defaultProfile = SavedStudentProfileModel(
-        id: 'profile_allam_default',
-        nama: 'Allam Permata Putra',
-        nim: '260558302016',
-        prodi: 'TRPL',
-        noHp: '',
-        isDefault: true,
-      );
-      await prefs.setStringList(_keyProfileList, [defaultProfile.toJson()]);
-      return [defaultProfile];
+      return [];
     }
 
     return jsonList.map((item) {

@@ -437,7 +437,7 @@ class _SuratIzinFormPageState extends ConsumerState<SuratIzinFormPage> {
                     _buildTextField(
                       controller: _namaController,
                       label: 'Nama Lengkap Mahasiswa',
-                      hint: 'Contoh: Allam Permata Putra',
+                      hint: 'Contoh: Ahmad Fulan',
                       validator: (v) => v == null || v.trim().isEmpty
                           ? 'Nama wajib diisi'
                           : null,
@@ -446,7 +446,7 @@ class _SuratIzinFormPageState extends ConsumerState<SuratIzinFormPage> {
                     _buildTextField(
                       controller: _nimController,
                       label: 'Nomor Induk Mahasiswa (NIM)',
-                      hint: 'Contoh: 260558302016',
+                      hint: 'Contoh: 26055830xxxx',
                       keyboardType: TextInputType.number,
                       validator: (v) => v == null || v.trim().isEmpty
                           ? 'NIM wajib diisi'
@@ -1183,7 +1183,7 @@ class _SuratIzinFormPageState extends ConsumerState<SuratIzinFormPage> {
               ),
               SizedBox(height: 6.h),
               Container(
-                height: 160.h,
+                height: 220.h,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10.r),
@@ -1243,7 +1243,7 @@ class _SuratIzinFormPageState extends ConsumerState<SuratIzinFormPage> {
                           decoration: const InputDecoration(
                             isDense: true,
                             labelText: 'Nama Label TTD',
-                            hintText: 'Contoh: TTD Allam, TTD Teman A',
+                            hintText: 'Contoh: TTD Mahasiswa, TTD Teman A',
                             border: OutlineInputBorder(),
                           ),
                         ),

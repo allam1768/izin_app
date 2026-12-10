@@ -72,102 +72,122 @@ class _SignatureVaultModalState extends State<SignatureVaultModal> {
     showDialog(
       context: context,
       builder: (dialogCtx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx, setDialogState) => Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(18.r),
           ),
-          title: Text(
-            'Buat & Simpan Tanda Tangan Baru',
-            style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Label / Nama Pemilik TTD',
-                    hintText: 'Contoh: TTD Allam, TTD Fulan',
-                    prefixIcon: Icon(Icons.label_outline),
+          insetPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 20.h),
+          child: Padding(
+            padding: EdgeInsets.all(16.w),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Buat & Simpan Tanda Tangan Baru',
+                    style:
+                        TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                   ),
-                ),
-                SizedBox(height: 12.h),
-                Container(
-                  height: 180.h,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade50,
-                    border: Border.all(color: Colors.grey.shade300, width: 1.5),
-                    borderRadius: BorderRadius.circular(12.r),
+                  SizedBox(height: 12.h),
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Label / Nama Pemilik TTD',
+                      hintText: 'Contoh: TTD Mahasiswa, TTD Wali',
+                      prefixIcon: Icon(Icons.label_outline),
+                    ),
                   ),
-                  child: Stack(
-                    children: [
-                      PencilSignaturePad(controller: controller),
-                      Positioned(
-                        right: 8.w,
-                        top: 8.h,
-                        child: IconButton.filledTonal(
-                          icon: const Icon(Icons.refresh, size: 18),
-                          tooltip: 'Ulangi coretan',
-                          onPressed: () {
-                            controller.clear();
-                            setDialogState(() {});
-                          },
-                        ),
-                      ),
-                      Positioned(
-                        left: 12.w,
-                        bottom: 8.h,
-                        child: Text(
-                          'Coret tanda tangan di atas kotak ini',
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            color: Colors.grey.shade400,
+                  SizedBox(height: 14.h),
+                  Container(
+                    height: 280.h,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      border:
+                          Border.all(color: Colors.grey.shade300, width: 1.5),
+                      borderRadius: BorderRadius.circular(14.r),
+                    ),
+                    child: Stack(
+                      children: [
+                        PencilSignaturePad(controller: controller),
+                        Positioned(
+                          right: 8.w,
+                          top: 8.h,
+                          child: IconButton.filledTonal(
+                            icon: const Icon(Icons.refresh, size: 18),
+                            tooltip: 'Ulangi coretan',
+                            onPressed: () {
+                              controller.clear();
+                              setDialogState(() {});
+                            },
                           ),
                         ),
+                        Positioned(
+                          left: 12.w,
+                          bottom: 8.h,
+                          child: Text(
+                            'Coret tanda tangan di area ini',
+                            style: TextStyle(
+                              fontSize: 10.5.sp,
+                              color: Colors.grey.shade400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 16.h),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogCtx),
+                        child: const Text('Batal'),
+                      ),
+                      SizedBox(width: 8.w),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF1F81FF),
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 20.w, vertical: 10.h),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                        ),
+                        onPressed: () async {
+                          if (controller.isEmpty) {
+                            ScaffoldMessenger.of(dialogCtx).showSnackBar(
+                              const SnackBar(
+                                content:
+                                    Text('Coret tanda tangan terlebih dahulu'),
+                                backgroundColor: Colors.redAccent,
+                              ),
+                            );
+                            return;
+                          }
+                          final bytes = await controller.toPngBytes();
+                          if (bytes != null) {
+                            final saved = await widget.vaultService.saveSignature(
+                              name: nameCtrl.text.trim(),
+                              pngBytes: bytes,
+                            );
+                            if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+                            await _loadSignatures();
+                            if (mounted && widget.onSelect != null) {
+                              widget.onSelect!(saved);
+                            }
+                          }
+                        },
+                        child: const Text('Simpan'),
                       ),
                     ],
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogCtx),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1F81FF),
-                foregroundColor: Colors.white,
-              ),
-              onPressed: () async {
-                if (controller.isEmpty) {
-                  ScaffoldMessenger.of(dialogCtx).showSnackBar(
-                    const SnackBar(
-                      content: Text('Coret tanda tangan terlebih dahulu'),
-                      backgroundColor: Colors.redAccent,
-                    ),
-                  );
-                  return;
-                }
-                final bytes = await controller.toPngBytes();
-                if (bytes != null) {
-                  final saved = await widget.vaultService.saveSignature(
-                    name: nameCtrl.text.trim(),
-                    pngBytes: bytes,
-                  );
-                  if (dialogCtx.mounted) Navigator.pop(dialogCtx);
-                  await _loadSignatures();
-                  if (mounted && widget.onSelect != null) {
-                    widget.onSelect!(saved);
-                  }
-                }
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
         ),
       ),
     );

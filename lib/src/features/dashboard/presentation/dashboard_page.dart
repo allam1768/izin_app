@@ -24,8 +24,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   SavedStudentProfileModel? _activeProfile;
   List<MapelPresetModel> _presets = [];
   int _signatureCount = 0;
-  String _appVersion = 'v1.1.1';
+  String _appVersion = 'v1.1.2';
   bool _isLoading = true;
+  bool _onboardingPrompted = false;
 
   @override
   void initState() {
@@ -53,7 +54,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       final presets = await presetService.getPresets();
       final signatures = await vaultService.getSignatures();
 
-      String version = 'v1.1.1';
+      String version = 'v1.1.2';
       try {
         final pkg = await PackageInfo.fromPlatform();
         if (pkg.version.isNotEmpty) {
@@ -69,6 +70,19 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
           _appVersion = version;
           _isLoading = false;
         });
+
+        if (profile == null && !_onboardingPrompted) {
+          _onboardingPrompted = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              ProfileManageDialog.showOnboardingSetup(
+                context,
+                profileService: profileService,
+                onSaved: () => _loadInitialData(showLoader: false),
+              );
+            }
+          });
+        }
       }
     } catch (_) {
       if (mounted) {
@@ -228,7 +242,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             child: Text(
               _activeProfile?.nama.isNotEmpty == true
                   ? _activeProfile!.nama[0].toUpperCase()
-                  : 'A',
+                  : '?',
               style: TextStyle(
                 fontSize: 16.sp,
                 fontWeight: FontWeight.bold,
@@ -243,7 +257,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _activeProfile?.nama ?? 'Belum ada nama',
+                  _activeProfile?.nama ?? 'Belum ada profil',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -254,7 +268,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  '${_activeProfile?.nim ?? '-'} • ${_activeProfile?.prodi ?? 'TRPL'}',
+                  _activeProfile != null
+                      ? '${_activeProfile!.nim} • ${_activeProfile!.prodi}'
+                      : 'Lengkapi nama, NIM & nomor HP',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
